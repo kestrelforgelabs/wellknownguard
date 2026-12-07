@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS Universal Links (apple-app-site-association) &amp; Android assetlinks.json Validator — WellKnownGuard</title>
+  <meta name="description" content="Validate zero-redirect HTTP 200 delivery and JSON schema for iOS /.well-known/apple-app-site-association (AASA) and Android /.well-known/assetlinks.json.">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/apple-universal-links-validator.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">.wk</span><span>WellKnownGuard</span></a>
+      <nav class="nav-links">
+        <a href="/">Full Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html" class="active">Universal Links Check</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom:10px;">
+      <div class="eyebrow">Zero-Redirect Edge Verification · iOS &amp; Android</div>
+      <h1>Universal Links (AASA) &amp; Android App Links Validator</h1>
+      <p class="lead">Apple’s CDN silently drops <code>apple-app-site-association</code> if your server returns a <code>301/302</code> redirect or an SPA HTML fallback. Test any live domain or generate clean manifests below.</p>
+
+      <div class="scan-card" style="margin-bottom:18px;">
+        <form id="dl-scan" class="scan-form">
+          <input id="dl-domain" type="text" class="scan-input" placeholder="Enter app domain (e.g. github.com or stripe.com)" required>
+          <button type="submit" class="btn">Test Deep-Link Manifests</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="tool-grid">
+      <div class="panel-card">
+        <h3>Generate iOS <code>apple-app-site-association</code></h3>
+        <div class="field-stack">
+          <div>
+            <label class="tool-label" for="ios-team">Apple Team ID + Bundle ID</label>
+            <input id="ios-team" class="input-sm" type="text" value="ABCDE12345.com.acme.mobile">
+          </div>
+          <div>
+            <label class="tool-label" for="ios-paths">Matched URL Path Patterns (comma-separated)</label>
+            <input id="ios-paths" class="input-sm" type="text" value="/app/*, /invite/*, /reset-password/*">
+          </div>
+          <textarea id="ios-out" class="input-sm" style="min-height:175px;" readonly></textarea>
+          <button type="button" id="ios-copy" class="btn btn-secondary">Copy AASA JSON</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Generate Android <code>assetlinks.json</code></h3>
+        <div class="field-stack">
+          <div>
+            <label class="tool-label" for="and-pkg">Android Package Name</label>
+            <input id="and-pkg" class="input-sm" type="text" value="com.acme.mobile">
+          </div>
+          <div>
+            <label class="tool-label" for="and-sha">Signing Cert SHA-256 Fingerprint</label>
+            <input id="and-sha" class="input-sm" type="text" value="14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83:42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5">
+          </div>
+          <textarea id="and-out" class="input-sm" style="min-height:175px;" readonly></textarea>
+          <button type="button" id="and-copy" class="btn btn-secondary">Copy assetlinks.json</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Full 7-Spec Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+        <a href="/llms-txt-validator.html">llms.txt Validator</a>
+      </div>
+      <div>© 2026 KestrelForge Labs · WellKnownGuard</div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      function updateIos() {
+        const appID = document.getElementById("ios-team").value.trim() || "TEAMID.com.example.app";
+        const paths = document.getElementById("ios-paths").value.split(",").map((p) => p.trim()).filter(Boolean);
+        const obj = {
+          applinks: {
+            details: [
+              {
+                appIDs: [appID],
+                components: paths.map((p) => ({ "/": p }))
+              }
+            ]
+          }
+        };
+        document.getElementById("ios-out").value = JSON.stringify(obj, null, 2);
+      }
+
+      function updateAndroid() {
+        const pkg = document.getElementById("and-pkg").value.trim() || "com.example.app";
+        const sha = document.getElementById("and-sha").value.trim();
+        const arr = [
+          {
+            relation: ["delegate_permission/common.handle_all_urls"],
+            target: {
+              namespace: "android_app",
+              package_name: pkg,
+              sha256_cert_fingerprints: [sha]
+            }
+          }
+        ];
+        document.getElementById("and-out").value = JSON.stringify(arr, null, 2);
+      }
+
+      ["ios-team", "ios-paths"].forEach((id) => document.getElementById(id).addEventListener("input", updateIos));
+      ["and-pkg", "and-sha"].forEach((id) => document.getElementById(id).addEventListener("input", updateAndroid));
+      updateIos();
+      updateAndroid();
+
+      document.getElementById("ios-copy").addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(document.getElementById("ios-out").value);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy AASA JSON"), 1600);
+      });
+      document.getElementById("and-copy").addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(document.getElementById("and-out").value);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy assetlinks.json"), 1600);
+      });
+      document.getElementById("dl-scan").addEventListener("submit", (e) => {
+        e.preventDefault();
+        window.location.href = "/?domain=" + encodeURIComponent(document.getElementById("dl-domain").value.trim());
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

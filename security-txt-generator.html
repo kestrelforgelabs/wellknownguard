@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RFC 9116 security.txt Generator &amp; Expiry Validator — WellKnownGuard</title>
+  <meta name="description" content="Free RFC 9116 /.well-known/security.txt generator and live expiry checker. Generate compliant Contact, Expires, and Canonical directives and monitor before expiration.">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/security-txt-generator.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">.wk</span><span>WellKnownGuard</span></a>
+      <nav class="nav-links">
+        <a href="/">Full Domain Audit</a>
+        <a href="/security-txt-generator.html" class="active">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Check</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom:10px;">
+      <div class="eyebrow">RFC 9116 Compliant · SOC2 &amp; NIS2 Ready</div>
+      <h1>Free <code>security.txt</code> Generator &amp; Expiry Checker</h1>
+      <p class="lead">RFC 9116 §2.5.5 requires every <code>/.well-known/security.txt</code> file to include an ISO-8601 <code>Expires:</code> timestamp. Build a compliant policy below, then verify your live domain.</p>
+    </section>
+
+    <div class="tool-grid">
+      <div class="panel-card">
+        <h3>1. Configure Directives</h3>
+        <div class="field-stack">
+          <div>
+            <label class="tool-label" for="st-domain">Your Domain (for Canonical URL)</label>
+            <input id="st-domain" class="input-sm" type="text" value="acme.com" placeholder="acme.com">
+          </div>
+          <div>
+            <label class="tool-label" for="st-contact">Security Contact URI (Mandatory — mailto: or https://)</label>
+            <input id="st-contact" class="input-sm" type="text" value="mailto:security@acme.com" placeholder="mailto:security@acme.com">
+          </div>
+          <div>
+            <label class="tool-label" for="st-days">Validity Horizon (Days until Expires)</label>
+            <select id="st-days" class="input-sm">
+              <option value="180">180 days (6 months — high-assurance rotation)</option>
+              <option value="365" selected>365 days (1 year — RFC 9116 standard max recommendation)</option>
+              <option value="90">90 days (quarterly compliance cadence)</option>
+            </select>
+          </div>
+          <div>
+            <label class="tool-label" for="st-policy">Disclosure Policy URL (Optional)</label>
+            <input id="st-policy" class="input-sm" type="url" placeholder="https://acme.com/security-policy">
+          </div>
+          <div>
+            <label class="tool-label" for="st-encryption">PGP Key URL (Optional)</label>
+            <input id="st-encryption" class="input-sm" type="url" placeholder="https://acme.com/.well-known/pgp-key.txt">
+          </div>
+          <div>
+            <label class="tool-label" for="st-lang">Preferred-Languages</label>
+            <input id="st-lang" class="input-sm" type="text" value="en">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>2. Generated <code>/.well-known/security.txt</code></h3>
+        <p>Host at <code>https://yourdomain.com/.well-known/security.txt</code> with <code>Content-Type: text/plain; charset=utf-8</code>.</p>
+        <textarea id="st-output" class="input-sm" readonly></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" id="st-copy" class="btn">Copy security.txt</button>
+          <button type="button" id="st-audit" class="btn btn-secondary">Verify Live Domain &amp; Watch Expiry →</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" style="padding-top:10px;">
+      <div class="cards-3">
+        <article class="feature-card">
+          <h3>Why <code>Expires:</code> Trips Up Audits</h3>
+          <p>Unlike <code>robots.txt</code>, RFC 9116 mandates an explicit expiration date so stale security inboxes don't linger forever. Automated pentest scanners flag expired files immediately.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Avoid SPA HTML Soft-404s</h3>
+          <p>On React, Vite, and Webflow sites, catch-all routes often return <code>200 OK</code> HTML at <code>/.well-known/security.txt</code>. Our live audit verifies plain-text delivery.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Always Include <code>Canonical:</code></h3>
+          <p>RFC 9116 recommends listing the exact HTTPS URL where the file lives so researchers can detect unauthorized mirror copies.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Full 7-Spec Domain Audit</a>
+        <a href="/mta-sts-generator.html">MTA-STS Policy Generator</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Validator</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+        <a href="/llms-txt-validator.html">llms.txt Validator</a>
+        <a href="/privacy.html">Privacy</a>
+      </div>
+      <div>© 2026 KestrelForge Labs · WellKnownGuard</div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const ids = ["st-domain", "st-contact", "st-days", "st-policy", "st-encryption", "st-lang"];
+      const out = document.getElementById("st-output");
+      function rebuild() {
+        const domain = (document.getElementById("st-domain").value.trim().replace(/^https?:\/\//, "").split("/")[0] || "example.com").toLowerCase();
+        let contact = document.getElementById("st-contact").value.trim() || `mailto:security@${domain}`;
+        if (!contact.includes("://") && !contact.startsWith("mailto:")) contact = "mailto:" + contact;
+        const days = Number(document.getElementById("st-days").value || 365);
+        const expires = new Date(Date.now() + days * 86400000).toISOString().replace(/\.\d{3}Z$/, ".000Z");
+        const policy = document.getElementById("st-policy").value.trim();
+        const enc = document.getElementById("st-encryption").value.trim();
+        const lang = document.getElementById("st-lang").value.trim();
+
+        const lines = [
+          "# RFC 9116 Vulnerability Disclosure Policy",
+          `Contact: ${contact}`,
+          `Expires: ${expires}`,
+          `Canonical: https://${domain}/.well-known/security.txt`
+        ];
+        if (enc) lines.push(`Encryption: ${enc}`);
+        if (policy) lines.push(`Policy: ${policy}`);
+        if (lang) lines.push(`Preferred-Languages: ${lang}`);
+        out.value = lines.join("\n") + "\n";
+      }
+      ids.forEach((id) => document.getElementById(id).addEventListener("input", rebuild));
+      rebuild();
+
+      document.getElementById("st-copy").addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(out.value);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy security.txt"), 1800);
+      });
+      document.getElementById("st-audit").addEventListener("click", () => {
+        const d = document.getElementById("st-domain").value.trim();
+        window.location.href = "/?domain=" + encodeURIComponent(d || "cloudflare.com");
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

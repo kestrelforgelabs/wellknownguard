@@ -1,0 +1,12 @@
+# WellKnownGuard
+
+> Edge-native domain `.well-known`, RFC 9116 `security.txt` expiry, iOS Universal Links (`apple-app-site-association`), Android `assetlinks.json`, `mta-sts.txt`, `/llms.txt`, and accidental `noindex` silent regression scanner & 6-hourly Cron watchdog.
+
+## Free Interactive Tools & Validators
+
+- [7-Spec Live Domain Audit](https://wellknownguard.pages.dev/): Instant diagnostic scorecard, permanent `/r/` shareable URL, and live SVG badge.
+- [RFC 9116 security.txt Generator](https://wellknownguard.pages.dev/security-txt-generator.html): Build compliant `Contact:`, `Expires:`, and `Canonical:` policies.
+- [MTA-STS Policy & DNS Builder](https://wellknownguard.pages.dev/mta-sts-generator.html): Presets for Google Workspace, Microsoft 365, Cloudflare Email Routing, and Proton.
+- [Universal Links & App Links Validator](https://wellknownguard.pages.dev/apple-universal-links-validator.html): Zero-redirect `apple-app-site-association` and `assetlinks.json` checker & generator.
+- [Noindex & robots.txt Regression Guard](https://wellknownguard.pages.dev/noindex-robots-checker.html): Detect hidden `X-Robots-Tag: noindex`, `Disallow: /`, and staging canonical leaks.
+- [Crawler Documentation](https://wellknownguard.pages.dev/bot.html): `WellKnownGuard/1.0` HTTP inspection behavior and limits.

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WellKnownGuard — .well-known, security.txt Expiry, Universal Links &amp; Noindex Drift Scanner</title>
+  <meta name="description" content="Instant 7-point audit &amp; 6-hourly drift watchdog for /.well-known/security.txt expiry, iOS Universal Links (AASA), Android assetlinks.json, MTA-STS, llms.txt, and accidental noindex regressions.">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/">
+  <meta property="og:title" content="WellKnownGuard — Catch Silent Domain &amp; .well-known Regressions">
+  <meta property="og:description" content="Uptime monitors check 200 OK. WellKnownGuard catches expired security.txt, broken Universal Links redirects, MTA-STS mismatches, SPA soft-404s, and accidental staging noindex leaks.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wellknownguard.pages.dev/">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">.wk</span>
+        <span>WellKnownGuard</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Check</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+        <a href="/llms-txt-validator.html">llms.txt Check</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Uptime stays 200 OK while these 7 specs silently break</div>
+      <h1>Audit &amp; Watch Your Domain’s <code>.well-known</code>, <code>security.txt</code> &amp; Indexability Hygiene</h1>
+      <p class="lead">
+        Scan any domain in 2 seconds for expired <strong>RFC 9116 security.txt</strong> timestamps, redirect-broken <strong>iOS Universal Links / Android App Links</strong>, half-configured <strong>MTA-STS</strong>, SPA soft-404s on <strong>llms.txt / ads.txt</strong>, and accidental staging <strong>noindex</strong> leaks.
+      </p>
+
+      <div class="scan-card">
+        <form id="scan-form" class="scan-form">
+          <input
+            type="text"
+            id="domain-input"
+            class="scan-input"
+            placeholder="Enter domain (e.g. cloudflare.com or stripe.com)"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+          >
+          <button type="submit" id="scan-btn" class="btn">Run Live Audit</button>
+        </form>
+
+        <div class="sample-bar">
+          <span>Try instant audit:</span>
+          <button type="button" class="chip" data-sample-domain="cloudflare.com">cloudflare.com</button>
+          <button type="button" class="chip" data-sample-domain="github.com">github.com</button>
+          <button type="button" class="chip" data-sample-domain="stripe.com">stripe.com</button>
+          <button type="button" class="chip" data-sample-domain="wellknownguard.pages.dev">wellknownguard.pages.dev</button>
+        </div>
+
+        <div id="scan-error" class="error-banner hidden" role="alert"></div>
+      </div>
+
+      <div id="report-section" class="report-wrap hidden" aria-live="polite"></div>
+    </section>
+
+    <section class="section" style="padding-top:16px;">
+      <p style="text-align:center;font-size:0.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">
+        Recently Audited Public Domains
+      </p>
+      <div id="recent-audits" class="recent-strip">
+        <span style="color:var(--text-muted);font-size:0.86rem;">Run an audit above to generate a shareable scorecard URL &amp; status badge.</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">What Standard Uptime Monitors Completely Miss</h2>
+      <p class="section-sub">Pingdom and UptimeRobot verify that <code>GET /</code> returns <code>200 OK</code>. Meanwhile, one CDN rule, SPA catch-all route, or calendar date silently breaks compliance, mobile apps, or SEO.</p>
+
+      <div class="cards-3">
+        <article class="feature-card">
+          <h3>1. Expired <code>/.well-known/security.txt</code></h3>
+          <p>RFC 9116 mandates an <code>Expires:</code> timestamp. Every <code>security.txt</code> on the internet becomes non-compliant on a fixed date — triggering SOC2, ISO-27001, NIS2, and pentest findings.</p>
+        </article>
+        <article class="feature-card">
+          <h3>2. Staging <code>noindex</code> &amp; <code>robots.txt</code> Leaks</h3>
+          <p>A Friday deploy copies <code>X-Robots-Tag: noindex</code>, <code>Disallow: /</code>, or a <code>*.vercel.app</code> / <code>staging.*</code> canonical tag onto production, wiping organic traffic while uptime stays 100% green.</p>
+        </article>
+        <article class="feature-card">
+          <h3>3. Broken iOS Universal Links &amp; App Links</h3>
+          <p>Apple’s CDN strictly rejects <code>301/302</code> redirects on <code>apple-app-site-association</code>. One trailing-slash or www redirect breaks mobile deep links without throwing a browser error.</p>
+        </article>
+        <article class="feature-card">
+          <h3>4. Half-Configured MTA-STS &amp; DMARC</h3>
+          <p>Publishing <code>_mta-sts</code> DNS TXT when <code>https://mta-sts.domain/.well-known/mta-sts.txt</code> fails TLS or lacks aligned MX hosts silently disrupts strict enterprise email delivery.</p>
+        </article>
+        <article class="feature-card">
+          <h3>5. SPA Soft-404s on <code>llms.txt</code> &amp; <code>ads.txt</code></h3>
+          <p>Client-side routers often serve <code>index.html</code> with HTTP 200 at <code>/llms.txt</code>, <code>/ads.txt</code>, and <code>/sitemap.xml</code> — breaking AI doc agents and triggering Google AdSense warnings.</p>
+        </article>
+        <article class="feature-card">
+          <h3>6. Shareable Agency Handover Scorecards</h3>
+          <p>Every scan creates a permanent <code>/r/wkg_...</code> scorecard URL + embeddable SVG badge so agencies and DevOps teams can prove launch hygiene in Slack, PRs, and client handovers.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <h2 class="section-title">Simple, Predictable Drift Protection</h2>
+      <p class="section-sub">Audit unlimited domains free. Monitor 1 domain free on our 6-hourly edge cron, or lock Founding Member pricing for multi-domain teams and agencies.</p>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Starter</div>
+          <div class="price-amount">$0 <span>/ forever</span></div>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">For solo maintainers &amp; spot audits.</p>
+          <ul class="price-list">
+            <li>Unlimited instant 7-spec live audits</li>
+            <li>Permanent shareable <code>/r/</code> scorecard URLs</li>
+            <li>Live README / runbook SVG status badges</li>
+            <li><strong>1 monitored domain</strong> (6-hourly Cron check)</li>
+            <li>Slack / Discord / JSON webhook drift alerts</li>
+          </ul>
+          <a href="#domain-input" class="btn btn-secondary" style="text-align:center;">Scan &amp; Watch 1 Domain Free</a>
+        </div>
+
+        <div class="price-card featured">
+          <div class="price-tier">Pro · Most Popular</div>
+          <div class="price-amount">$9 <span>/ month</span></div>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">For SaaS &amp; mobile engineering teams.</p>
+          <ul class="price-list">
+            <li><strong>Up to 15 domains</strong> checked every hour</li>
+            <li>30-day &amp; 7-day <code>security.txt</code> expiry alerts</li>
+            <li>Instant Slack, Discord, Email &amp; PagerDuty webhooks</li>
+            <li>Endpoint content diff history &amp; SHA-256 audit log</li>
+            <li>CI/CD deploy-hook trigger endpoint</li>
+          </ul>
+          <button type="button" class="btn" data-open-plan="pro_9">Start Pro (Lock 50% Founding Rate)</button>
+        </div>
+
+        <div class="price-card">
+          <div class="price-tier">Agency &amp; MSP</div>
+          <div class="price-amount">$29 <span>/ month</span></div>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">For Webflow, Shopify, SEO &amp; SecOps agencies.</p>
+          <ul class="price-list">
+            <li><strong>Up to 100 client domains</strong> monitored</li>
+            <li>White-label client handover &amp; compliance PDFs</li>
+            <li>Staging <code>noindex</code> &amp; canonical leak instant alerts</li>
+            <li>Bulk CSV domain import &amp; portfolio health digest</li>
+            <li>Custom agency logo on shared <code>/r/</code> scorecards</li>
+          </ul>
+          <button type="button" class="btn btn-secondary" data-open-plan="agency_29">Start Agency (Lock 50% Founding Rate)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Founding Member / WTP Modal -->
+  <div id="wtp-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wtp-plan-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:10px;">
+        <h3 id="wtp-plan-title" style="margin:0;font-size:1.1rem;">Pro Watchdog</h3>
+        <button type="button" id="wtp-close" class="chip" aria-label="Close">✕</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin:0 0 14px;">
+        Self-serve Stripe billing rolls out to Founding Members next. Reserve your spot below (no card required today) to lock <strong>50% off for life</strong> and get immediate 1-domain webhook monitoring above.
+      </p>
+      <form id="wtp-form" class="field-stack">
+        <input type="hidden" id="wtp-plan-id" value="pro_9">
+        <div>
+          <label class="tool-label" for="wtp-email">Work Email</label>
+          <input type="email" id="wtp-email" class="input-sm" placeholder="cto@company.com" required>
+        </div>
+        <div>
+          <label class="tool-label" for="wtp-domain">Primary Domain to Protect</label>
+          <input type="text" id="wtp-domain" class="input-sm" placeholder="company.com">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="tool-label" for="wtp-domains-count">Domains Needed</label>
+            <input type="number" id="wtp-domains-count" class="input-sm" min="1" max="500" value="10">
+          </div>
+          <div>
+            <label class="tool-label" for="wtp-channel">Top Alert / Feature</label>
+            <select id="wtp-channel" class="input-sm">
+              <option value="slack">Slack / Discord Alerts</option>
+              <option value="email">Email Expiry Warnings</option>
+              <option value="webhook">JSON / PagerDuty Webhook</option>
+              <option value="pdf_whitelabel">White-Label Agency PDFs</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" id="wtp-submit" class="btn" style="margin-top:6px;">Lock 50% Founding Member Rate</button>
+        <div id="wtp-feedback" class="hidden" style="font-size:0.86rem;margin-top:4px;"></div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Domain Audit</a>
+        <a href="/security-txt-generator.html">RFC 9116 security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Policy &amp; DNS Generator</a>
+        <a href="/apple-universal-links-validator.html">iOS AASA &amp; Android App Links Validator</a>
+        <a href="/noindex-robots-checker.html">Noindex &amp; robots.txt Checker</a>
+        <a href="/llms-txt-validator.html">llms.txt Validator</a>
+        <a href="/bot.html">Crawler Docs (WellKnownGuard/1.0)</a>
+        <a href="/privacy.html">Privacy</a>
+      </div>
+      <div>© 2026 KestrelForge Labs · Built on Cloudflare Edge Workers &amp; D1.</div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

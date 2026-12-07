@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTA-STS Policy &amp; TLS-RPT DNS Record Generator (Google Workspace, M365) — WellKnownGuard</title>
+  <meta name="description" content="Generate RFC 8461 /.well-known/mta-sts.txt policy files plus _mta-sts and _smtp._tls DNS TXT records for Google Workspace, Microsoft 365, Cloudflare Email, or custom MX.">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/mta-sts-generator.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">.wk</span><span>WellKnownGuard</span></a>
+      <nav class="nav-links">
+        <a href="/">Full Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html" class="active">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Check</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom:10px;">
+      <div class="eyebrow">RFC 8461 MTA-STS + RFC 8460 TLS-RPT</div>
+      <h1>MTA-STS Policy &amp; DNS Record Generator</h1>
+      <p class="lead">Half-configured MTA-STS breaks inbound enterprise email. Generate aligned <code>mta-sts.txt</code> and DNS TXT records for Google Workspace, Microsoft 365, Cloudflare, or custom MX servers.</p>
+    </section>
+
+    <div class="tool-grid">
+      <div class="panel-card">
+        <h3>1. Mail Provider &amp; Enforcement Mode</h3>
+        <div class="field-stack">
+          <div>
+            <label class="tool-label" for="mta-domain">Domain</label>
+            <input id="mta-domain" class="input-sm" type="text" value="acme.com">
+          </div>
+          <div>
+            <label class="tool-label" for="mta-preset">MX Provider Preset</label>
+            <select id="mta-preset" class="input-sm">
+              <option value="google">Google Workspace (aspmx.l.google.com / *.googlemail.com)</option>
+              <option value="m365">Microsoft 365 (*.mail.protection.outlook.com)</option>
+              <option value="cloudflare">Cloudflare Email Routing (*.mx.cloudflare.net)</option>
+              <option value="proton">Proton Mail (mail.protonmail.ch / mailsec.protonmail.ch)</option>
+              <option value="custom">Custom MX Hostnames</option>
+            </select>
+          </div>
+          <div>
+            <label class="tool-label" for="mta-mx">Authorized MX Hostnames (one per line)</label>
+            <textarea id="mta-mx" class="input-sm" style="min-height:110px;"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label class="tool-label" for="mta-mode">Policy Mode</label>
+              <select id="mta-mode" class="input-sm">
+                <option value="enforce" selected>enforce (Production)</option>
+                <option value="testing">testing (Rollout)</option>
+              </select>
+            </div>
+            <div>
+              <label class="tool-label" for="mta-age">max_age (Seconds)</label>
+              <select id="mta-age" class="input-sm">
+                <option value="604800" selected>604800 (7 days)</option>
+                <option value="86400">86400 (1 day — rollout)</option>
+                <option value="2592000">2592000 (30 days)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="tool-label" for="mta-rpt">TLS-RPT Reporting Email</label>
+            <input id="mta-rpt" class="input-sm" type="email" value="tls-reports@acme.com">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>2. Policy File &amp; DNS TXT Records</h3>
+        <label class="tool-label" for="mta-file">Host at <code>https://mta-sts.<span id="lbl-dom">acme.com</span>/.well-known/mta-sts.txt</code>:</label>
+        <textarea id="mta-file" class="input-sm" style="min-height:130px;" readonly></textarea>
+
+        <label class="tool-label" for="mta-dns" style="margin-top:12px;">Publish these two DNS TXT records:</label>
+        <textarea id="mta-dns" class="input-sm" style="min-height:115px;" readonly></textarea>
+
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" id="mta-copy" class="btn">Copy All Outputs</button>
+          <button type="button" id="mta-verify" class="btn btn-secondary">Check Live MTA-STS Alignment →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Full 7-Spec Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Validator</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+        <a href="/llms-txt-validator.html">llms.txt Validator</a>
+      </div>
+      <div>© 2026 KestrelForge Labs · WellKnownGuard</div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const presets = {
+        google: ["aspmx.l.google.com", "*.aspmx.l.google.com", "*.googlemail.com", "smtp.google.com"],
+        m365: ["*.mail.protection.outlook.com"],
+        cloudflare: ["*.mx.cloudflare.net"],
+        proton: ["mail.protonmail.ch", "mailsec.protonmail.ch"],
+        custom: ["mx1.example.com", "mx2.example.com"]
+      };
+      const mxBox = document.getElementById("mta-mx");
+      const presetSel = document.getElementById("mta-preset");
+
+      function applyPreset() {
+        mxBox.value = presets[presetSel.value].join("\n");
+        render();
+      }
+
+      function render() {
+        const domain = (document.getElementById("mta-domain").value.trim().replace(/^https?:\/\//, "").split("/")[0] || "acme.com").toLowerCase();
+        document.getElementById("lbl-dom").textContent = domain;
+        const mode = document.getElementById("mta-mode").value;
+        const maxAge = document.getElementById("mta-age").value;
+        const rpt = document.getElementById("mta-rpt").value.trim() || `tls-reports@${domain}`;
+        const mxs = mxBox.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+        const policyLines = [
+          "version: STSv1",
+          `mode: ${mode}`,
+          ...mxs.map((h) => `mx: ${h}`),
+          `max_age: ${maxAge}`
+        ];
+        document.getElementById("mta-file").value = policyLines.join("\n") + "\n";
+
+        const idStamp = new Date().toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
+        document.getElementById("mta-dns").value =
+          `_mta-sts.${domain}.  IN TXT "v=STSv1; id=${idStamp}"\n` +
+          `_smtp._tls.${domain}. IN TXT "v=TLSRPTv1; rua=mailto:${rpt}"`;
+      }
+
+      presetSel.addEventListener("change", applyPreset);
+      ["mta-domain", "mta-mx", "mta-mode", "mta-age", "mta-rpt"].forEach((id) =>
+        document.getElementById(id).addEventListener("input", render)
+      );
+      applyPreset();
+
+      document.getElementById("mta-copy").addEventListener("click", async (e) => {
+        const text =
+          "# /.well-known/mta-sts.txt\n" +
+          document.getElementById("mta-file").value +
+          "\n# DNS TXT Records\n" +
+          document.getElementById("mta-dns").value;
+        await navigator.clipboard.writeText(text);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy All Outputs"), 1800);
+      });
+
+      document.getElementById("mta-verify").addEventListener("click", () => {
+        const d = document.getElementById("mta-domain").value.trim();
+        window.location.href = "/?domain=" + encodeURIComponent(d || "gmail.com");
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

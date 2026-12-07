@@ -1,0 +1,6 @@
+# WellKnownGuard RFC 9116 Vulnerability Disclosure Policy
+Contact: mailto:kestrelforgelabs@gmail.com
+Expires: 2027-12-07T00:00:00.000Z
+Canonical: https://wellknownguard.pages.dev/.well-known/security.txt
+Policy: https://wellknownguard.pages.dev/bot.html
+Preferred-Languages: en

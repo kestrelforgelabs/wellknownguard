@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>llms.txt Generator, Validator &amp; SPA Soft-404 Checker — WellKnownGuard</title>
+  <meta name="description" content="Generate a clean /llms.txt Markdown index for AI coding and search agents, and test your domain for SPA HTML soft-404 routing traps and GPTBot/ClaudeBot rules.">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/llms-txt-validator.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">.wk</span><span>WellKnownGuard</span></a>
+      <nav class="nav-links">
+        <a href="/">Full Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+        <a href="/llms-txt-validator.html" class="active">llms.txt Check</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding-bottom:10px;">
+      <div class="eyebrow">AI Documentation &amp; Crawler Readiness</div>
+      <h1><code>/llms.txt</code> Builder &amp; Soft-404 Validator</h1>
+      <p class="lead">Many single-page apps accidentally serve 80KB of <code>index.html</code> boilerplate with HTTP 200 at <code>/llms.txt</code>. Generate a clean Markdown spec below or validate your live domain.</p>
+    </section>
+
+    <div class="tool-grid">
+      <div class="panel-card">
+        <h3>1. Describe Your Product &amp; Key Docs</h3>
+        <div class="field-stack">
+          <div>
+            <label class="tool-label" for="ll-name">Product / Organization Name</label>
+            <input id="ll-name" class="input-sm" type="text" value="Acme Cloud">
+          </div>
+          <div>
+            <label class="tool-label" for="ll-summary">One-Sentence Summary</label>
+            <input id="ll-summary" class="input-sm" type="text" value="Developer-first edge database and webhook delivery platform.">
+          </div>
+          <div>
+            <label class="tool-label" for="ll-links">Documentation Links (Title | URL | Note per line)</label>
+            <textarea id="ll-links" class="input-sm" style="min-height:130px;">Quickstart | https://acme.com/docs/quickstart.md | 5-minute setup guide
+REST API Reference | https://acme.com/docs/api.md | Endpoints, auth & rate limits
+Pricing & Quotas | https://acme.com/pricing | Free and Pro plan limits</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>2. Generated <code>/llms.txt</code> Markdown</h3>
+        <textarea id="ll-out" class="input-sm" style="min-height:220px;" readonly></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" id="ll-copy" class="btn">Copy llms.txt</button>
+          <a href="/?domain=cloudflare.com" class="btn btn-secondary">Test a Live Domain →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Full 7-Spec Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Validator</a>
+        <a href="/noindex-robots-checker.html">Noindex Guard</a>
+      </div>
+      <div>© 2026 KestrelForge Labs · WellKnownGuard</div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      function render() {
+        const name = document.getElementById("ll-name").value.trim() || "Project";
+        const summary = document.getElementById("ll-summary").value.trim();
+        const rows = document.getElementById("ll-links").value.split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+        const items = rows.map((r) => {
+          const [title, url, note] = r.split("|").map((s) => (s || "").trim());
+          return `- [${title || url}](${url || "https://example.com"})${note ? ": " + note : ""}`;
+        });
+        document.getElementById("ll-out").value =
+          `# ${name}\n\n` +
+          (summary ? `> ${summary}\n\n` : "") +
+          `## Documentation\n\n` +
+          items.join("\n") +
+          "\n";
+      }
+      ["ll-name", "ll-summary", "ll-links"].forEach((id) => document.getElementById(id).addEventListener("input", render));
+      render();
+      document.getElementById("ll-copy").addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(document.getElementById("ll-out").value);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy llms.txt"), 1600);
+      });
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accidental Noindex, X-Robots-Tag &amp; robots.txt Regression Checker — WellKnownGuard</title>
+  <meta name="description" content="Check any website for accidental staging noindex meta tags, X-Robots-Tag headers, Disallow: / rules, and preview canonical URL leaks (*.vercel.app, *.webflow.io).">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/noindex-robots-checker.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">.wk</span><span>WellKnownGuard</span></a>
+      <nav class="nav-links">
+        <a href="/">Full Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Check</a>
+        <a href="/noindex-robots-checker.html" class="active">Noindex Guard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Built for Webflow, Next.js, Shopify &amp; Agency Launches</div>
+      <h1>Instant <code>noindex</code>, <code>X-Robots-Tag</code> &amp; Canonical Leak Checker</h1>
+      <p class="lead">One forgotten staging environment variable can silently de-index a client domain while every uptime monitor stays green. Inspect HTTP headers, HTML meta robots, <code>robots.txt</code>, and canonical tags in 2 seconds.</p>
+
+      <div class="scan-card">
+        <form id="ni-form" class="scan-form">
+          <input id="ni-domain" type="text" class="scan-input" placeholder="clientdomain.com" required>
+          <button type="submit" class="btn">Check Indexability Hygiene</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="cards-3">
+        <article class="feature-card">
+          <h3>Hidden <code>X-Robots-Tag</code> Headers</h3>
+          <p>Vercel, Netlify, and Cloudflare preview headers sometimes get copied into production reverse-proxy configs — invisible in View Source, fatal for Googlebot.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Staging Canonical URL Leaks</h3>
+          <p>When <code>NEXT_PUBLIC_SITE_URL</code> is left pointing at <code>staging.acme.com</code> or <code>*.webflow.io</code>, Google treats your production homepage as a duplicate.</p>
+        </article>
+        <article class="feature-card">
+          <h3>6-Hourly Regression Watchdog</h3>
+          <p>After verifying launch hygiene, enable our free 6-hourly Cron Watchdog so future deploys never re-introduce <code>Disallow: /</code> or <code>noindex</code> unnoticed.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/">Full 7-Spec Domain Audit</a>
+        <a href="/security-txt-generator.html">security.txt Generator</a>
+        <a href="/mta-sts-generator.html">MTA-STS Builder</a>
+        <a href="/apple-universal-links-validator.html">Universal Links Validator</a>
+        <a href="/llms-txt-validator.html">llms.txt Validator</a>
+      </div>
+      <div>© 2026 KestrelForge Labs · WellKnownGuard</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("ni-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      window.location.href = "/?domain=" + encodeURIComponent(document.getElementById("ni-domain").value.trim());
+    });
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

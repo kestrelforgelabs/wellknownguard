@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WellKnownGuard/1.0 Crawler Documentation — WellKnownGuard</title>
+  <meta name="description" content="Technical documentation for the WellKnownGuard/1.0 HTTP diagnostic agent, inspected endpoints, bounded read limits, and abuse contact.">
+  <link rel="canonical" href="https://wellknownguard.pages.dev/bot.html">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">.wk</span><span>WellKnownGuard</span></a>
+      <nav class="nav-links">
+        <a href="/">Domain Audit</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:780px;padding:42px 20px;">
+    <h1>Crawler Documentation: <code>WellKnownGuard/1.0</code></h1>
+    <p style="color:var(--text-muted);">
+      <code>WellKnownGuard/1.0 (+https://wellknownguard.pages.dev/bot.html)</code> is a lightweight, user-initiated and scheduled compliance checker operated by KestrelForge Labs.
+    </p>
+    <div class="panel-card" style="margin:22px 0;">
+      <h3>Endpoints Inspected Per Scan</h3>
+      <p>Each audit sends at most 11 read-only HTTP <code>GET</code> requests (capped at 64 KiB body read and 6.5s timeout) plus 3 public DNS TXT lookups:</p>
+      <div class="code-snippet">GET /
+GET /robots.txt
+GET /sitemap.xml
+GET /.well-known/security.txt (and fallback /security.txt)
+GET /.well-known/apple-app-site-association
+GET /.well-known/assetlinks.json
+GET https://mta-sts.&lt;domain&gt;/.well-known/mta-sts.txt
+GET /llms.txt
+GET /ads.txt &amp; /app-ads.txt</div>
+      <p style="margin-bottom:0;">We never crawl internal links, submit forms, execute JavaScript, or bypass WAF challenges. Questions or opt-out requests: <a href="mailto:kestrelforgelabs@gmail.com">kestrelforgelabs@gmail.com</a>.</p>
+    </div>
+  </main>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "25295f8d231546238fc89c875d1a5634"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
